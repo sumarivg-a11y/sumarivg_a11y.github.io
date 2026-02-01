@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>67 Boy – Legend & Game</title>
+<style>
+body {margin:0;font-family:"Courier New", monospace;background:#1a1a1a;color:#eee;text-align:center;}
+header {background:#3b2f1e;color:#f5e6c8;padding:20px;position:sticky;top:0;z-index:100;}
+header h1 {font-size:48px;text-decoration:underline;font-style:italic;animation:glow 2s ease-in-out infinite alternate;}
+@keyframes glow{from{text-shadow:0 0 10px #f5e6c8;}to{text-shadow:0 0 25px #ff0000;}}
+nav {background:#2a1f14;padding:10px 0;position:sticky;top:100px;z-index:99;}
+nav a {color:#f5e6c8;margin:0 15px;text-decoration:none;font-weight:bold;}
+nav a:hover {color:#ff4444;transform:scale(1.1);}
+section {max-width:900px;margin:40px auto;padding:20px;background:#2a2a2a;border-radius:12px;box-shadow:0 4px 12px #000;position:relative;overflow:hidden;}
+h2 {font-size:32px;color:#f5e6c8;text-decoration:underline;font-style:italic;margin-bottom:20px;}
+.poster img {width:300px;border:4px solid #f5e6c8;box-shadow:0 4px 12px #000;cursor:pointer;transition: transform 0.3s, filter 0.3s;}
+.poster img:hover {transform:scale(1.05) rotate(-2deg);filter: drop-shadow(0 0 25px #ff4444);}
+canvas{background:radial-gradient(circle,#222,#000);border:4px solid #f5e6c8;box-shadow:0 0 25px red;margin-top:20px;}
+#ui {margin-top:10px;font-size:18px;}
+button {margin-top:15px;padding:10px 20px;font-size:18px;background:#3b2f1e;color:#f5e6c8;border:none;cursor:pointer;}
+button:disabled {opacity:0.5;cursor:not-allowed;}
+#adminPanel {display:none;margin-top:20px;background:#3b2f1e;padding:10px;border-radius:10px;text-align:left;}
+#adminPanel input {width:100px;margin:5px;}
+#adminCommands {text-align:left;color:#f5e6c8;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<header><h1>67 Boy</h1></header>
+
+<nav>
+<a href="#legend">Legend</a>
+<a href="#poster">Wanted Poster</a>
+<a href="#number">Number 67</a>
+<a href="#game">67 Game</a>
+<a href="#login">Admin Login</a>
+</nav>
+
+<section id="legend">
+<h2>The Legend of 67</h2>
+<p>67 is not just a number. He lurks in the corners of your vision, just beyond the reach of light</p>
+</section>
+
+<section id="poster">
+<h2>Wanted Poster</h2>
+<div class="poster">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmnwPMNBMlUL2ker2FGjjQiB_mwBqfP62znw&s">
+<div>
+<p><strong>WANTED: DEAD OR ALIVE</strong></p>
+<p>67 Boy – the mischievous legend causing chaos and laughter wherever he goes.</p>
+<p>Reward: $100000000000000000000000000000000000000000000000000000</p>
+</div>
+</div>
+</section>
+
+<section id="number">
+<h2>The Number 67</h2>
+<img src="https://media.giphy.com/media/RVCJ3vwebUGDpoy7Tm/giphy.gif" alt="67 GIF" style="width:300px;">
+</section>
+
+<section id="game">
+<h2>🖐️ 67 Invasion Game 🖐️</h2>
+<button id="playBtn">▶️ PLAY GAME</button>
+<div id="ui" style="display:none;">
+Citizens Alive: <span id="citizens">25</span> |
+67s Remaining: <span id="remaining">15</span>
+</div>
+<canvas id="gameCanvas" width="900" height="500" style="display:none;"></canvas>
+<p>Click red 67s to kill them before they destroy the citizens!</p>
+</section>
+
+<section id="login">
+<h2>Admin Login</h2>
+<input type="password" id="adminPass" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginStatus"></p>
+</section>
+
+<div id="adminPanel">
+<h3>Admin Panel</h3>
+<p>Spawn Citizens: <input id="adminCitizens" type="number" value="25"> 
+Spawn 67s: <input id="adminEnemies" type="number" value="15">
+<button onclick="spawnAdmin()">Spawn</button></p>
+<p>Champion Mode: <button onclick="beChampion()">Activate</button></p>
+<p>Trigger Event / Command: <input id="adminEvent" type="text"> <button onclick="triggerAdminEvent()">Go</button></p>
+<div id="adminCommands"><strong>Commands List (index → name):</strong><br></div>
+</div>
+
+<footer>&copy; 2026 The Legend of 67 Boy</footer>
+
+<script>
+// ===== GLOBAL VARIABLES =====
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+let citizens = [], enemies = [];
+let citizensAlive = 25, enemyCount = 15;
+let gameStarted = false;
+let isChampion = false;
+
+// ===== SPECIAL 67 FLAGS =====
+let kingExists=false, plutoExists=false, moonExists=false, earthExists=false;
+
+// ===== ADMIN COMMANDS LIST 0-20 =====
+const commandsList = [
+  "0 → Spawn Citizens","1 → Spawn 67s","2 → Champion Mode","3 → Kill All 67s",
+  "4 → Trigger Event","5 → Set Citizens HP","6 → Set Enemy HP",
+  "7 → Freeze All 67s","8 → Unfreeze All 67s","9 → Remove Citizens","10 → Add Citizens",
+  "11 → Spawn Earth","12 → Spawn Moon","13 → Spawn Pluto","14 → Spawn King",
+  "15 → Reset Game","16 → Increase 67 Speed","17 → Decrease 67 Speed","18 → Make Citizens Invincible",
+  "19 → Change Enemy Type","20 → Kill All Citizens"
+];
+const adminCommandsEl = document.getElementById("adminCommands");
+commandsList.forEach(cmd=>{const div=document.createElement("div");div.textContent=cmd;adminCommandsEl.appendChild(div);});
+
+// ===== SPAWN GAME =====
+function spawnGame(){
+  citizens = [];
+  enemies = [];
+  for(let i=0;i<citizensAlive;i++){
+    citizens.push({x:Math.random()*860+20,y:Math.random()*460+20,r:12,hp:20,frozen:false,img:"https://i.imgur.com/1P1ZP.png"});
+  }
+  for(let i=0;i<enemyCount;i++){
+    enemies.push({x:Math.random()*860+20,y:Math.random()*460+20,r:25,vx:(Math.random()*2+1)*(Math.random()<0.5?-1:1),vy:(Math.random()*2+1)*(Math.random()<0.5?-1:1),type:"Normal",hp:1});
+  }
+  document.getElementById("citizens").textContent = citizensAlive;
+  document.getElementById("remaining").textContent = enemyCount;
+}
+
+// ===== DRAW =====
+function drawCitizen(c){
+  const img = new Image();
+  img.src=c.img;
+  ctx.drawImage(img,c.x-c.r,c.y-c.r,c.r*2,c.r*2);
+  ctx.fillStyle="white";
+  ctx.font="bold 10px monospace";
+  ctx.fillText(c.hp,c.x-6,c.y+4);
+}
+
+function drawEnemy(e){
+  ctx.fillStyle=e.type==="Normal"?"red":e.type==="King"?"orange":e.type==="Pluto"?"purple":e.type==="Moon"?"blue":"green";
+  ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=15;
+  ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle="#fff"; ctx.font="bold 14px monospace";
+  ctx.fillText(e.type+" 67", e.x-18, e.y+5);
+  ctx.fillStyle="lime";
+  ctx.fillRect(e.x-e.r,e.y+e.r+2,e.hp*e.r/10,4);
+  ctx.strokeStyle="#000"; ctx.strokeRect(e.x-e.r,e.y+e.r+2,e.r,4);
+}
+
+// ===== UPDATE GAME =====
+function updateGame(){
+  if(!gameStarted) return;
+  ctx.clearRect(0,0,900,500);
+  enemies.forEach(e=>{
+    e.x+=e.vx;e.y+=e.vy;
+    if(e.x<25||e.x>875)e.vx*=-1;
+    if(e.y<25||e.y>475)e.vy*=-1;
+    e.timeAlive=(e.timeAlive||0)+1;
+    // Evolution only 1 special of each type
+    if(e.type==="Normal" && e.timeAlive>600 && !kingExists){ e.type="King"; e.r=30; kingExists=true;}
+    if(e.type==="King" && e.timeAlive>1200 && !plutoExists){ e.type="Pluto"; e.r=35; plutoExists=true;}
+    if(e.type==="Pluto" && e.timeAlive>1800 && !moonExists){ e.type="Moon"; e.r=40; moonExists=true;}
+    if(e.type==="Moon" && e.timeAlive>2400 && !earthExists){ e.type="Earth"; e.r=50; earthExists=true;}
+    citizens.forEach(c=>{if(!c.frozen){const d=Math.hypot(e.x-c.x,e.y-c.y);if(d<e.r+c.r)c.hp--;}})
+    drawEnemy(e);
+  });
+  citizens=citizens.filter(c=>c.hp>0);citizensAlive=citizens.length;
+  document.getElementById("citizens").textContent=citizensAlive;
+  if(citizensAlive>=30 && !isChampion){ alert("🏆 YOU ARE NOW THE 67 CHAMPION! 🏆"); isChampion=true;}
+  document.getElementById("remaining").textContent=enemies.length;
+  citizens.forEach(drawCitizen);
+  requestAnimationFrame(updateGame);
+}
+
+// ===== CLICK TO KILL =====
+canvas.addEventListener("click", e=>{
+  if(!gameStarted) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX-rect.left;
+  const my = e.clientY-rect.top;
+  enemies=enemies.filter(enemy=>{
+    const d=Math.hypot(mx-enemy.x,my-enemy.y);
+    if(d<enemy.r+5){ enemy.hp--; if(enemy.hp<=0){if(enemy.type==="King") kingExists=false;if(enemy.type==="Pluto") plutoExists=false;if(enemy.type==="Moon") moonExists=false;if(enemy.type==="Earth") earthExists=false; return false;}}
+    return true;
+  });
+});
+
+// ===== PLAY BUTTON =====
+document.getElementById("playBtn").addEventListener("click", ()=>{
+  document.getElementById("ui").style.display="block";
+  canvas.style.display="block";
+  document.getElementById("playBtn").disabled=true;
+  gameStarted=true;
+  spawnGame();
+  updateGame();
+});
+
+// ===== ADMIN LOGIN & COMMANDS =====
+function login(){const pass=document.getElementById("adminPass").value;if(pass==="012345678910"){document.getElementById("loginStatus").textContent="✅ Admin Logged In";document.getElementById("adminPanel").style.display="block";}else{document.getElementById("loginStatus").textContent="❌ Wrong Password";}}
+function spawnAdmin(){const e=parseInt(document.getElementById("adminEnemies").value);const c=parseInt(document.getElementById("adminCitizens").value);for(let i=0;i<e;i++){enemies.push({x:Math.random()*860+20,y:Math.random()*460+20,r:25,vx:(Math.random()*2+1)*(Math.random()<0.5?-1:1),vy:(Math.random()*2+1)*(Math.random()<0.5?-1:1),type:"Normal",hp:1});}for(let i=0;i<c;i++){citizens.push({x:Math.random()*860+20,y:Math.random()*460+20,r:12,hp:20,frozen:false,img:"https://i.imgur.com/1P1ZP.png"});}alert(`Spawned ${c} citizens and ${e} 67s`);}
+function beChampion(){isChampion=true; alert("🏆 You are now 67 Champion! 🏆");}
+function triggerAdminEvent(){alert("Event triggered: "+document.getElementById("adminEvent").value);}
+
+// ===== HOVER SOUND =====
+const sound=new Audio("67sound.mp3");
+document.querySelectorAll('img').forEach(img=>{img.addEventListener("mouseenter",()=>{sound.currentTime=0;sound.play();})});
